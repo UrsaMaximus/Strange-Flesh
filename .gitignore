@@ -6,3 +6,6 @@ new_images/
 
 # Test harness failure dumps (screenshots + state)
 tests/out/
+
+# itch.io upload zips (tools/itch/build.py)
+dist/

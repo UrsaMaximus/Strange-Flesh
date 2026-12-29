@@ -1013,7 +1013,7 @@ function ShowEraseDataMenu()
 											},
 											{ "element":"button", "label":"Yes", "onClick":function()
 												{ 
-													localStorage.removeItem("SavedGame");
+													localStorage.removeItem(storageKey("SavedGame"));
 													menu2.startCloseTime = menu2.timer;
 													menu2.endCloseTime = menu2.timer + 60;
 													menu2.closing = true;
@@ -1048,7 +1048,7 @@ function ShowEraseDataMenu()
 											},
 											{ "element":"button", "label":"Yes", "onClick":function()
 												{ 
-													localStorage.removeItem("GameSettings");
+													localStorage.removeItem(storageKey("GameSettings"));
 													loadSettings();
 													menu2.startCloseTime = menu2.timer;
 													menu2.endCloseTime = menu2.timer + 60;

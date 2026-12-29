@@ -10,7 +10,7 @@ module.exports = {
     const r = await t.eval(() => {
       var bot = SFTest.bot;
       SFTest.newGame('level1');
-      localStorage.removeItem('SavedGame');
+      localStorage.removeItem(storageKey('SavedGame'));
       var out = { existedBefore: savedGameExists() };
 
       // Make some progress worth saving: beat up the first few locals.
@@ -28,7 +28,7 @@ module.exports = {
       out.before = SFTest.progress(3);
       saveGame();
       out.existsAfterSave = savedGameExists();
-      out.savedBytes = localStorage.getItem('SavedGame').length;
+      out.savedBytes = localStorage.getItem(storageKey('SavedGame')).length;
       out.afterSave = SFTest.progress(3);
 
       // Throw everything away, then load.

@@ -18,7 +18,7 @@
 //
 // Both ways of beating an enemy score the same, and switching between them
 // scores more (see ArcadeDirector.ScoreDefeat), so neither style is the "right"
-// one. The best score lives in localStorage["ArcadeBest"], next to the save game
+// one. The best score lives in localStorage[storageKey("ArcadeBest")], next to the save game
 // but separate from it. An arcade run never saves or loads the story game.
 //
 // In: the main menu's "Arcade" button calls startArcadeMode().
@@ -89,7 +89,7 @@ var ARCADE_POINTS_PER_COST = 100;          // a defeat scores this times the ene
 var ARCADE_SWITCH_MULTIPLIER = 1.5;        // ...times this when it was beaten the other way from the enemy before it
 var ARCADE_WAVE_BONUS = 250;               // clearing wave n scores this times n
 
-var ARCADE_BEST_KEY = "ArcadeBest";        // localStorage key; the story save is "SavedGame"
+var ARCADE_BEST_KEY = storageKey("ArcadeBest"); // localStorage key; the story save is storageKey("SavedGame")
 
 // ---- Best score ------------------------------------------------------------
 // Stored as {"score": n, "wave": n}. Anything unreadable counts as no best yet.

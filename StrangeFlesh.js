@@ -18,6 +18,48 @@ if (typeof(process) !== "undefined" && process.versions.electron)
 	BrowserWindow = require('@electron/remote').BrowserWindow;
 }
 
+// This build is an unofficial community edition, not a Greatest Bear Studios release.
+// GAME_VERSION is upstream's last version (1.5) plus this edition's own release number.
+var GAME_EDITION = "Unofficial Community Edition";
+var GAME_VERSION = "1.5-ce.1";
+
+// Every localStorage key the game uses goes through storageKey(). Web hosts such as
+// itch.io serve many games from one origin, so unprefixed names like "SavedGame"
+// would be shared with (and overwritten by) other games.
+var STORAGE_PREFIX = "StrangeFleshCE.";
+function storageKey(name)
+{
+	return STORAGE_PREFIX + name;
+};
+
+// Copies saves written under the old unprefixed keys, once, and only if they look like
+// this game's data (on a shared origin the old key may belong to another game).
+// The old keys are left in place.
+function migrateLegacyStorage()
+{
+	var looksLikeOurs = {
+		"SavedGame":    function(d) { return d !== null && typeof(d) === "object" && "enemiesDispatched" in d && "totalEnemies" in d; },
+		"GameSettings": function(d) { return d !== null && typeof(d) === "object" && "smokeButtonConfig" in d; },
+		"ArcadeBest":   function(d) { return d !== null && typeof(d) === "object" && typeof(d.score) === "number"; }
+	};
+	for (var name in looksLikeOurs)
+	{
+		try
+		{
+			if (localStorage.getItem(storageKey(name)) !== null)
+				continue;
+			var old = localStorage.getItem(name);
+			if (old !== null && looksLikeOurs[name](JSON.parse(old)))
+				localStorage.setItem(storageKey(name), old);
+		}
+		catch (err)
+		{
+			// Unreadable or storage unavailable: nothing to migrate.
+		}
+	}
+};
+migrateLegacyStorage();
+
 // Some globals that our includes might want to use
 var levelcache = {};
 
@@ -392,17 +434,17 @@ function saveGame()
 	neverSaved = false;
 					
 	var savedGameString = JSON.stringify(savedGame);
-	localStorage.setItem("SavedGame",savedGameString);
+	localStorage.setItem(storageKey("SavedGame"),savedGameString);
 };
 
 function savedGameExists()
 {
-	return localStorage.getItem("SavedGame") !== null;	
+	return localStorage.getItem(storageKey("SavedGame")) !== null;	
 };
 
 function loadGame()
 {
-	var savedGameString = localStorage.getItem("SavedGame");
+	var savedGameString = localStorage.getItem(storageKey("SavedGame"));
 	if (savedGameString !== null)
 	{
 		neverSaved = false;
@@ -484,7 +526,7 @@ function saveSettings()
     settings["poppersButtonConfig"] = controller.poppersButtonMonitor.GetConfig();
 
 	var settingsString = JSON.stringify(settings);
-	localStorage.setItem("GameSettings", settingsString);	
+	localStorage.setItem(storageKey("GameSettings"), settingsString);	
 };
 
 function loadSettings()
@@ -565,7 +607,7 @@ function loadSettings()
 						"poppersButtonConfig": [0, 5, 0 ]
 					};
 	
-	var settingsString = localStorage.getItem("GameSettings");
+	var settingsString = localStorage.getItem(storageKey("GameSettings"));
 	
 	if (settingsString !== null)
 	{

@@ -169,7 +169,7 @@ function arcadeHelpers() {
       overlays: overlayNames, menus: menuNames,
       cameraRatchet: camera.enableRatchet,
       musicTrack: GlobalMusic.selectedTrack, musicPlaying: GlobalMusic.playing,
-      savedGame: localStorage.getItem('SavedGame'),
+      savedGame: localStorage.getItem(storageKey('SavedGame')),
     };
   };
 }
@@ -381,7 +381,7 @@ module.exports = [
         // A story save to keep an eye on.
         SFTest.newGame('level1');
         saveGame();
-        out.saveBefore = localStorage.getItem('SavedGame');
+        out.saveBefore = localStorage.getItem(storageKey('SavedGame'));
         out.storedBeforeAnyRun = localStorage.getItem(ARCADE_BEST_KEY);
 
         // First run: score something, then lose.
@@ -392,7 +392,7 @@ module.exports = [
         SFTest.bot.drive(function () { player.health = player.maxHealth; A.brawl(); },
           function () { return d.score > 0; }, 4000);
         saveGame();                                          // must do nothing in arcade
-        out.saveDuringRun = localStorage.getItem('SavedGame');
+        out.saveDuringRun = localStorage.getItem(storageKey('SavedGame'));
         out.firstScore = d.score;
         out.endFrames = A.loseLastLife();
         out.menuAfterLoss = menuStack.length ? SFTest.typeName(menuStack[menuStack.length - 1]) : null;
@@ -417,7 +417,7 @@ module.exports = [
         A.menuChoose('Exit to Title');
         out.afterExit = { mode: arcadeMode, level: level.levelName,
           topMenu: menuStack.length ? SFTest.typeName(menuStack[menuStack.length - 1]) : null };
-        out.saveAfter = localStorage.getItem('SavedGame');
+        out.saveAfter = localStorage.getItem(storageKey('SavedGame'));
         return out;
       });
 

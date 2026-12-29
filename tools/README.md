@@ -218,6 +218,21 @@ Reads every sheet and prints what the style guide's numbers are based on.
 | `survey.py --outline` | The colours on the outer edge of each character |
 | `survey.py --palette SHEET.txt 40` | The 40 most used colours in one sheet |
 
+## itch/build.py
+
+Builds the zip to upload to itch.io as a play-in-browser HTML game:
+
+```bash
+python3 tools/itch/build.py
+```
+
+It writes `dist/strange-flesh-ce-<GAME_VERSION>.zip` (gitignored) with only what the game
+loads: `index.html`, the CSS, the engine `.js` files (not the editor), `levels/`, `images/`,
+`sound/`, the top-level `.png`/`.txt` art in `new_images/` and `License.txt`. Before zipping
+it checks every asset path in the `.js` files against the files with exact letter case
+(macOS forgives a wrong case, itch's servers don't) and stops if one doesn't match, or if the
+zip would pass itch's 1,000-file limit.
+
 ## Other people's tools
 
 - [ClusterColor](https://github.com/UrsaMaximus/ClusterColor) is the original

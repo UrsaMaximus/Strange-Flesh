@@ -58,8 +58,11 @@ gameplay is suspended. `overlays` is a separate always-drawn list (HUD, EnemyInf
 GlobalLight). Game start flow: `StrangeFlesh()` → title card → `resetGame()` → load `level0` →
 opening cutscene → `MainMenu`.
 
-**Save/settings:** `saveGame()`/`loadGame()` serialize to `localStorage["SavedGame"]` (player
-state + per-level descriptors). `saveSettings()`/`loadSettings()` use `localStorage["GameSettings"]`;
+**Save/settings:** `saveGame()`/`loadGame()` serialize to `localStorage[storageKey("SavedGame")]`
+(player state + per-level descriptors). `saveSettings()`/`loadSettings()` use
+`localStorage[storageKey("GameSettings")]`. **Every localStorage key goes through
+`storageKey()`** (prefix `StrangeFleshCE.`), because itch.io serves many games from one origin;
+`migrateLegacyStorage()` copies old unprefixed saves once.
 `settings` defaults are defined inline in `loadSettings()` and only known keys are merged from
 storage. Debug keys (toggle with `B`, then F/G/H/T/Y/P/etc.) are wired in `keyDown()` and only
 active when debug is unlocked.
@@ -69,7 +72,7 @@ showcase) and **Arcade** (`Arcade.js`, wave survival for a score). Both build th
 code, set a global flag (`lairsMode`, `arcadeMode`) and are torn down by `endLairsMode()` /
 `endArcadeMode()`, which `resetGame()` calls: every way out of a mode goes through
 `resetGame()`. Arcade's director is an overlay; its tunables (waves, scoring, lives) are the
-`ARCADE_*` vars at the top of `Arcade.js`. The best score is `localStorage["ArcadeBest"]`;
+`ARCADE_*` vars at the top of `Arcade.js`. The best score is `localStorage[storageKey("ArcadeBest")]`;
 `saveGame()` does nothing while `arcadeMode` is set, so a run can't touch the story save.
 
 ## Entities
@@ -155,6 +158,14 @@ constructor name) + its whitelisted editor/runtime properties.
 
 The level editor (`StrangeEdit.js`, `editor.html`) reads/writes this same format and is the
 intended tool for level changes — hand-editing the JSON is possible but fragile.
+
+**Edition and version:** `GAME_EDITION` and `GAME_VERSION` at the top of `StrangeFlesh.js` are
+drawn under the main-menu logo; bump `GAME_VERSION` (`1.5-ce.N`) for each release. This is an
+unofficial edition, so keep it labelled as one.
+
+**Publishing:** `python3 tools/itch/build.py` writes the itch.io upload zip to `dist/`
+(runtime files only, plus the top-level art in `new_images/`) and fails on asset paths whose
+letter case doesn't match the files, since itch's servers are case-sensitive.
 
 ## Tests
 
